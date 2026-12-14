@@ -1,0 +1,20 @@
+PASS deck: 108 unique IDs, 25 per color, 4 wild and 4 draw-four
+PASS deal and opening effects preserve 108 cards
+PASS match by color or number; reject mismatched card
+PASS match action by symbol
+PASS reverse with three players
+PASS reverse with two players acts as skip
+PASS +2 draws two, skips victim, cannot stack
+PASS wild sets color; color choice required
+PASS legal +4 accepted: four cards and skip
+PASS illegal +4 challenged: offender draws four, challenger plays
+PASS legal +4 challenged: challenger draws six
+PASS draw: only newly drawn card playable; may pass
+PASS ONE pre-call, post-call, catch by another player
+PASS ONE window expires when next player acts
+PASS round scoring and advance; match scoring
+PASS last +2 and +4 penalties counted in score
+PASS reshuffle keeps top and card conservation
+PASS save round-trip across phases
+PASS 270 seeded full AI matches, all difficulties and 2/3/4 players
+19 tests passed; 4200 simulated rounds, 191776 AI decisions.

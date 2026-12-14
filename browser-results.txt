@@ -1,0 +1,10 @@
+PASS Greek, theme, sound and mocked storage restore
+PASS solo play, AI response, serialized save restore
+PASS local hidden hand and reveal
+PASS wild color selection and handoff
+PASS results and stats without double-counting
+PASS responsive 393x852 no horizontal overflow
+PASS responsive 852x393 no horizontal overflow
+PASS responsive 768x1024 no horizontal overflow
+PASS no uncaught JavaScript errors
+LIMITATION: HTML injected into Chromium; browser policies block direct HTTP/file navigation. localStorage mocked; service-worker/offline install not verified.

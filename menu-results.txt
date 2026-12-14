@@ -1,0 +1,6 @@
+PASS original el QR decodes to exact donation URL
+PASS original en QR decodes to exact donation URL
+PASS 1280x800: menu sequence, logo, online notice, separate rules, EN/EL settings, QR, Credits and responsive layout
+PASS 393x852: menu sequence, logo, online notice, separate rules, EN/EL settings, QR, Credits and responsive layout
+PASS 852x393: menu sequence, logo, online notice, separate rules, EN/EL settings, QR, Credits and responsive layout
+PASS 768x1024: menu sequence, logo, online notice, separate rules, EN/EL settings, QR, Credits and responsive layout

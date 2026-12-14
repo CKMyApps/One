@@ -1,0 +1,1 @@
+PASS 2 independent Chromium pages with HTTP bridge: create/join/start, invite, EN/EL persistence, hands, resume, UI moves, mobile/desktop width, offline save unchanged. Direct Chromium navigation blocked by administrator; PWA/network behavior not verified.

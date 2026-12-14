@@ -1,0 +1,11 @@
+PASS create private room, require token and minimum two seats
+PASS join four seats; reject fifth
+PASS host starts, guest reconnects to same seat
+PASS private hand only; no other cards, stock order or tokens
+PASS reject non-turn, stale revision and invalid card
+PASS concurrent same-revision moves: only one commits
+Full match: 531 moves, 8 rounds, action types play, draw, challenge, accept, one, opening
+PASS complete 500-point match through backend; 108 cards conserved
+PASS CORS limited to Pages origin or same origin
+PASS room expiry
+9 online integration checks passed.
