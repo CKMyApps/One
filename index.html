@@ -13,6 +13,15 @@
 @media(max-height:540px) and (orientation:landscape){.home{min-height:0;gap:20px}.one-logo{max-height:68dvh;max-width:100%;width:auto}.menu{gap:5px}.menu button{min-height:34px;padding:6px 10px}}
 
 .room-input{width:100%;min-width:0;padding:.75rem;border:1px solid currentColor;border-radius:.5rem;background:var(--panel);color:inherit;font:inherit}.color-picker button.red{background:#d52d36;color:white}.color-picker button.yellow{background:#cc8500;color:white}.color-picker button.green{background:#128044;color:white}.color-picker button.blue{background:#2457d6;color:white}.turnbar{flex-wrap:wrap}.turnbar .actions{flex-wrap:wrap}.room-input:focus{outline:2px solid currentColor}
+.peer-panel{max-width:570px}.peer-panel p{line-height:1.45;margin:.65rem 0 1rem}
+.peer-panel h1{margin-bottom:.4em}.peer-panel h2{font-size:1.1rem;margin-top:1.2em}
+.peer-panel .actions{margin:12px 0;gap:10px}.peer-panel .actions button{flex:1}
+.peer-panel .room-input{font:16px/1.3 monospace;background:var(--bg);border:1px solid var(--line);resize:vertical;display:block;margin-top:.4rem;overflow-wrap:anywhere}
+.peer-panel small{color:var(--muted);line-height:1.45;display:block;margin-top:1em}
+.peer-panel label{display:block;font-weight:650}.peer-panel .notice{margin:10px 0}
+.peer-panel .peer-count{font-weight:750;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.peer-panel .peer-count:before{content:"";display:inline-block;border-radius:50%;width:.65em;height:.65em;background:#2ba869;margin-right:.55em}
+.peer-panel .setting{flex-wrap:wrap}.peer-panel .setting select{max-width:100%}
 </style></head><body><header><div class="wordmark" aria-label="ONE"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ONE</div><div class="header-actions" id="headerActions"></div></header><main id="app"></main><div id="modal"></div><script>/* ONE — standalone rules engine, CK My Apps */
 (function(root){'use strict';
 const COLORS=['red','yellow','green','blue'];
@@ -50,8 +59,8 @@ const assets={"logo": "data:image/webp;base64,UklGRupQAwBXRUJQVlA4WAoAAAAQAAAA/w
 const paypal='https://www.paypal.com/donate/?hosted_button_id=UR3QDVNHJ22GA';
 const support='https://ckmyapps.substack.com/p/support-ck-my-apps';
 const ckSite='https://ckmyapps.github.io/';
-Object.assign(D.en,{settings:'Settings',howMenu:'How to',online:'Online Game',onlineInfo:'Online multiplayer is not available in this build. It requires a connected multiplayer server.',donate:'Donate',donatePayPal:'Donate via PayPal',supportPage:'Help CK My Apps Grow',donateInfo:'Support is entirely optional. ONE is free to play. Scan the QR code or donate via PayPal.',qrAlt:'Scan to donate to CK My Apps via PayPal',creditText:'Created by Christos A. Kazantzoglou'});
-Object.assign(D.el,{settings:'Ρυθμίσεις',howMenu:'Οδηγίες',online:'Διαδικτυακό παιχνίδι',onlineInfo:'Το διαδικτυακό παιχνίδι δεν είναι διαθέσιμο σε αυτή την έκδοση. Απαιτεί σύνδεση με διακομιστή multiplayer.',donate:'Δωρεά',donatePayPal:'Δωρεά μέσω PayPal',supportPage:'Στήριξε το CK My Apps',donateInfo:'Η υποστήριξη είναι προαιρετική. Το ONE παραμένει δωρεάν. Σάρωσε τον κωδικό QR ή κάνε δωρεά μέσω PayPal.',qrAlt:'Σάρωσε για δωρεά στην CK My Apps μέσω PayPal',creditText:'Δημιουργός: Χρήστος Α. Καζαντζόγλου'});
+Object.assign(D.en,{settings:'Settings',howMenu:'How to',online:'Online Game',donate:'Donate',donatePayPal:'Donate via PayPal',supportPage:'Help CK My Apps Grow',donateInfo:'Support is entirely optional. ONE is free to play. Scan the QR code or donate via PayPal.',qrAlt:'Scan to donate to CK My Apps via PayPal',creditText:'Created by Christos A. Kazantzoglou'});
+Object.assign(D.el,{settings:'Ρυθμίσεις',howMenu:'Οδηγίες',online:'Διαδικτυακό παιχνίδι',donate:'Δωρεά',donatePayPal:'Δωρεά μέσω PayPal',supportPage:'Στήριξε το CK My Apps',donateInfo:'Η υποστήριξη είναι προαιρετική. Το ONE παραμένει δωρεάν. Σάρωσε τον κωδικό QR ή κάνε δωρεά μέσω PayPal.',qrAlt:'Σάρωσε για δωρεά στην CK My Apps μέσω PayPal',creditText:'Δημιουργός: Χρήστος Α. Καζαντζόγλου'});
 const get=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}},put=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val));return true}catch{return false}};
 const defaults={lang:'en',theme:'system',sound:'on'},stored=get('one.settings.v1',{});let settings={...defaults,...stored};if(!D[settings.lang])settings.lang='en';if(!['system','light','dark'].includes(settings.theme))settings.theme='system';
 const zero=()=>({games:0,wins:0,losses:0,rounds:0,best:0});let stats={...zero(),...get('one.stats.v1',{})};let state=null,screen='home',setup={mode:'solo',count:4,difficulty:'normal',target:500},timer=null,visiblePlayer=null,modalOpen=false,notice='',sessionSave=true,installPrompt=null,audio=null;const t=k=>D[settings.lang][k]||D.en[k]||k;const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));const q=x=>document.querySelector(x);const button=(text,action,cls='',disabled=false)=>`<button type="button" class="${cls}" data-action="${action}" ${disabled?'disabled':''}>${esc(text)}</button>`;const option=(v,label,cur)=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${esc(label)}</option>`;const select=(id,label,opts,cur)=>`<div class="setting"><label for="${id}">${esc(label)}</label><select id="${id}">${opts.map(([v,k])=>option(v,t(k),cur)).join('')}</select></div>`;
@@ -72,67 +81,312 @@ function goto(s){stop();closeModal(false);notice='';screen=s;render()}
 function dialog(title,body,buttons){stop();modalOpen=true;modal.innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-label="${esc(title)}"><section class="panel"><h1>${esc(title)}</h1><div class="modal-text">${body}</div><div class="actions">${buttons}</div></section></div>`;modal.querySelector('button')?.focus()}
 function closeModal(resume=true){modalOpen=false;modal.innerHTML='';if(resume)schedule()}
 function colorDialog(id){dialog(t('choose'),`<p>${esc(t('colorPrompt'))}</p><div class="color-picker">${E.COLORS.map(c=>`<button class="${c}" style="background:var(--${c})" data-action="color:${id}:${c}">${esc(t(c))}</button>`).join('')}</div>`,id==='opening'?'':button(t('cancel'),'close'))}
-function home(){return `<div class="home"><section class="hero"><h1 class="logo-heading"><img class="one-logo" src="${assets.logo}" alt="ONE" width="1536" height="1024"></h1></section><nav class="menu" aria-label="${esc(t('menu'))}">${button(t('newGame'),'setup','primary')}${button(t('load'),'load','',!hasSave())}${button(ONE_ONLINE_COMING_SOON?t('online')+' — '+t('onlineComingSoon'):t('online'),'online')}${button(t('stats'),'stats')}${button(t('howMenu'),'how')}${button(t('settings'),'settings')}<div class="credit">CK MY APPS</div></nav></div>`}
+function home(){return `<div class="home"><section class="hero"><h1 class="logo-heading"><img class="one-logo" src="${assets.logo}" alt="ONE" width="1536" height="1024"></h1></section><nav class="menu" aria-label="${esc(t('menu'))}">${button(t('newGame'),'setup','primary')}${button(t('load'),'load','',!hasSave())}${button(t('online'),'online')}${button(t('stats'),'stats')}${button(t('howMenu'),'how')}${button(t('settings'),'settings')}<div class="credit">CK MY APPS</div></nav></div>`}
 function setupView(){return `<section class="panel"><h1>${t('newGame')}</h1>${select('mode',t('mode'),[['solo','solo'],['local','local']],setup.mode)}${select('count',t('players'),[[2,'2'],[3,'3'],[4,'4']],setup.count)}${setup.mode==='solo'?select('difficulty',t('difficulty'),[['easy','easy'],['normal','normal'],['hard','hard']],setup.difficulty):''}${select('target',t('target'),[[500,'points'],[0,'quick']],setup.target)}${hasSave()?`<p class="muted">${t('replace')}</p>`:''}<div class="actions">${button(t('start'),'start','primary')}${button(t('back'),'home')}</div></section>`}
 function settingsView(){return `<section class="panel settings-panel"><h1>${t('settings')}</h1>${select('lang',t('language'),[['en','English (US)'],['el','Ελληνικά']],settings.lang)}${select('theme',t('appearance'),[['system','system'],['light','light'],['dark','dark']],settings.theme)}${select('sound',t('sound'),[['on','on'],['off','off']],settings.sound)}<section class="settings-section donation" aria-labelledby="donate-title"><h2 id="donate-title">${t('donate')}</h2><p>${t('donateInfo')}</p><a class="qr-link" href="${paypal}" target="_blank" rel="noopener noreferrer"><img class="donation-qr" src="${settings.lang==='el'?assets.qrEl:assets.qrEn}" alt="${esc(t('qrAlt'))}" width="1080" height="1080"></a><a class="donate-button" href="${paypal}" target="_blank" rel="noopener noreferrer">${t('donatePayPal')}</a><a class="support-link" href="${support}" target="_blank" rel="noopener noreferrer">${t('supportPage')}</a></section><section class="settings-section credits-section" aria-labelledby="credits-title"><h2 id="credits-title">${t('credits')}</h2><p><strong>${t('creditText')}</strong></p><a class="ck-link" href="${ckSite}" target="_blank" rel="noopener noreferrer"><img class="ck-logo" src="${assets.ck}" width="256" height="256" alt="CK My Apps"><span>CK My Apps</span></a><p class="muted">${t('versionNote')}</p></section>${installPrompt?`<div class="actions">${button(t('install'),'install')}</div>`:''}<div class="actions">${button(t('back'),'home')}</div></section>`}
 function howView(){return `<section class="panel"><h1>${t('how')}</h1><section class="rules">${Array.from({length:7},(_,i)=>`<p>${t('rule'+(i+1))}</p>`).join('')}</section><div class="actions">${button(t('back'),'home')}</div></section>`}
-// BOWL-style hosted game. Set to the verified ONE HTTPS site after deployment.
-// Leave empty until the separate ONE site is actually provisioned.
-const ONE_ONLINE_SITE = '';
-// Optional alternative: direct API origin. Empty uses the current origin.
-const ONE_API_ORIGIN = '';
-function onlineDestination(href,lang,site=ONE_ONLINE_SITE){
- if(!site)return null;
- try{
-  const source=new URL(href),target=new URL(site);
-  if(source.hostname!=='ckmyapps.github.io'||target.protocol!=='https:'||target.origin===source.origin||target.username||target.password)return null;
-  target.search='';target.hash='';target.searchParams.set('online','1');
-  if(['en','el'].includes(lang))target.searchParams.set('lang',lang);
-  const code=source.searchParams.get('room');if(code&&/^[A-F0-9]{12}$/i.test(code))target.searchParams.set('room',code.toUpperCase());
-  return target.href;
- }catch{return null}
+// Direct WebRTC connections. Signaling is exchanged by the players.
+const ONE_ICE_SERVERS = [{urls:'stun:stun.l.google.com:19302'}];
+
+// ONE WebRTC. One channel per guest. The host runs the same engine as local play.
+Object.assign(D.en,{
+  onlineInfo:'2–4 players · Exchange codes with friends to connect directly.',
+  createRoom:'Create game',joinRoom:'Join game',invite:'Invitation code',reply:'Reply code',
+  inviteHelp:'Send this invitation to one friend. Paste their reply below.',
+  guestHelp:'Paste the invitation from the host to generate your reply.',
+  replyHelp:'Send this reply to the host and keep this page open.',
+  makeReply:'Create reply',acceptReply:'Accept reply',addFriend:'Invite another player',
+  copyCode:'Copy code',copied:'Copied',copyFailed:'Select the code and copy it manually.',
+  startRoom:'Start game',hostWait:'Waiting for the host…',leaveRoom:'Leave game',
+  leaveCheck:'Leaving will end this game for everyone. Leave now?',
+  onlineSaved:'Keep this page open. Online games are not saved.',
+  preparing:'Preparing code…',connecting:'Connecting…',connected:'Connected',
+  unsupported:'This browser does not support WebRTC. Try another browser.',
+  badCode:'Check the code and try again. Use a new invitation for each friend.',
+  failed:'Could not connect. Try a new invitation or switch networks.',
+  closed:'A player disconnected. This game has ended.',retryRoom:'New connection',
+  stale:'The game has changed. Try again.',badAction:'This move is not allowed.',
+  nextOnline:'Next round',finishOnline:'Game finished',tip:'Only share codes privately. Some networks block direct connections.'
+});
+Object.assign(D.el,{
+  onlineInfo:'2–4 παίκτες · Ανταλλάξτε κωδικούς με φίλους για να συνδεθείτε απευθείας.',
+  createRoom:'Δημιουργία παρτίδας',joinRoom:'Συμμετοχή σε παρτίδα',invite:'Κωδικός πρόσκλησης',reply:'Κωδικός απάντησης',
+  inviteHelp:'Στείλε την πρόσκληση σε έναν φίλο και επικόλλησε την απάντησή του παρακάτω.',
+  guestHelp:'Επικόλλησε την πρόσκληση που έλαβες για να δημιουργήσεις την απάντησή σου.',
+  replyHelp:'Στείλε την απάντηση στον δημιουργό της παρτίδας και κράτησε τη σελίδα ανοιχτή.',
+  makeReply:'Δημιουργία απάντησης',acceptReply:'Αποδοχή απάντησης',addFriend:'Πρόσκληση άλλου παίκτη',
+  copyCode:'Αντιγραφή κωδικού',copied:'Αντιγράφηκε',copyFailed:'Επίλεξε τον κωδικό και αντέγραψέ τον χειροκίνητα.',
+  startRoom:'Έναρξη παιχνιδιού',hostWait:'Αναμονή για τον δημιουργό της παρτίδας…',leaveRoom:'Αποχώρηση',
+  leaveCheck:'Αν φύγεις, η παρτίδα θα λήξει για όλους. Θέλεις να αποχωρήσεις;',
+  onlineSaved:'Κράτησε τη σελίδα ανοιχτή. Οι διαδικτυακές παρτίδες δεν αποθηκεύονται.',
+  preparing:'Δημιουργία κωδικού…',connecting:'Σύνδεση…',connected:'Συνδέθηκαν',
+  unsupported:'Το πρόγραμμα περιήγησης δεν υποστηρίζει WebRTC. Δοκίμασε κάποιο άλλο.',
+  badCode:'Έλεγξε τον κωδικό και δοκίμασε ξανά. Κάθε φίλος χρειάζεται ξεχωριστή πρόσκληση.',
+  failed:'Η σύνδεση απέτυχε. Δοκίμασε νέα πρόσκληση ή διαφορετικό δίκτυο.',
+  closed:'Ένας παίκτης αποσυνδέθηκε. Η παρτίδα έληξε.',retryRoom:'Νέα σύνδεση',
+  stale:'Η παρτίδα άλλαξε. Δοκίμασε ξανά.',badAction:'Αυτή η κίνηση δεν επιτρέπεται.',
+  nextOnline:'Επόμενος γύρος',finishOnline:'Το παιχνίδι ολοκληρώθηκε',tip:'Στείλε τους κωδικούς μόνο ιδιωτικά. Ορισμένα δίκτυα εμποδίζουν την απευθείας σύνδεση.'
+});
+let room=null,roomBusy=false,roomMessage='',roomTarget=500,roomInput='',selectedWild=null;
+let hostGame=null,pending=null,revision=0,stage='menu',ackTimer;
+const links=new Set();
+function onlineName(i){return i===room?.seat?t('you'):`${t('player')} ${i+1}`}
+function drop(p){
+  if(!links.delete(p))return;
+  if(pending===p)pending=null;
+  clearTimeout(p.timeout);clearTimeout(p.grace);p.stopGather?.();
+  p.dc?.close();p.pc.close();
+}
+function resetOnline(next='menu'){
+  for(const p of links)drop(p);
+  clearTimeout(ackTimer);
+  room=hostGame=selectedWild=null;roomInput=roomMessage='';roomBusy=false;revision=0;stage=next;
+}
+function openOnline(){resetOnline();goto('online')}
+function closeOnline(){
+  if(room?.game && room.game.phase!=='matchOver'&&!confirm(t('leaveCheck')))return;
+  resetOnline();goto('home')
+}
+window.addEventListener('pagehide',()=>{if(screen==='online'){resetOnline();render()}});
+function lost(p){
+  if(!links.has(p))return;
+  drop(p);
+  if(room?.game?.phase==='matchOver')return;
+  if(room?.game){resetOnline('ended');roomMessage='closed'}
+  else if(p.host&&links.size){syncRoom();roomMessage='failed'}
+  else{resetOnline();roomMessage='failed'}
+  render()
+}
+function send(p,msg){
+  try{if(p.dc.readyState!=='open')throw Error();p.dc.send(JSON.stringify(msg))}
+  catch{queueMicrotask(()=>lost(p))}
+}
+function watch(p,ms){
+  clearTimeout(p.timeout);p.timeout=setTimeout(()=>lost(p),ms)
+}
+function bind(p,ch){
+  if(!links.has(p)||p.dc||ch.label!=='one-v1'){ch.close();return}
+  p.dc=ch;
+  ch.onopen=()=>{
+    if(!links.has(p)||p.ready)return;
+    clearTimeout(p.timeout);p.ready=true;pending=null;roomInput=roomMessage='';
+    if(p.host)syncRoom();
+    else{stage='waiting';watch(p,20000);render()}
+  };
+  ch.onclose=ch.onerror=()=>lost(p);
+  ch.onmessage=e=>{
+    if(!links.has(p)||!p.ready)return;
+    try{
+      if(typeof e.data!=='string'||e.data.length>32768)throw Error();
+      const m=JSON.parse(e.data);
+      if(p.host){
+        if(m.type==='move'&&hostGame&&hostGame.phase!=='matchOver')hostMove(p.seat,m,p);
+      }else if(m.type==='state'){
+        receiveView(m);clearTimeout(p.timeout)
+      }
+    }catch{lost(p)}
+  }
+}
+function peer(host,id){
+  const pc=new RTCPeerConnection({iceServers:ONE_ICE_SERVERS});
+  const p={pc,host,id,ready:false};links.add(p);pending=p;
+  const check=()=>{
+    if(!links.has(p))return;
+    if(pc.connectionState==='failed'||pc.iceConnectionState==='failed')return lost(p);
+    if(pc.iceConnectionState==='disconnected'){if(!p.grace)p.grace=setTimeout(()=>lost(p),20000)}
+    else{clearTimeout(p.grace);p.grace=null}
+  };
+  pc.onconnectionstatechange=pc.oniceconnectionstatechange=check;
+  if(host)bind(p,pc.createDataChannel('one-v1'));else pc.ondatachannel=e=>bind(p,e.channel);
+  return p
+}
+async function gather(p){
+  const pc=p.pc;
+  if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
+    const done=()=>{clearTimeout(timer);pc.onicegatheringstatechange=null;p.stopGather=null;resolve()};
+    const timer=setTimeout(done,8000);p.stopGather=done;
+    pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')done()}
+  });
+  if(!links.has(p)||p.ready)return;
+  const {type,sdp}=pc.localDescription;
+  // An answerer may already have a peer-reflexive path when gathering finishes.
+  if(!sdp.includes('a=candidate:')&&(p.host||!['connected','completed'].includes(pc.iceConnectionState)))throw Error();
+  p.code='ONE1-'+btoa(JSON.stringify([p.id,type,sdp]));
+  p.busy=false;render()
+}
+function readCode(type){
+  const value=roomInput.replace(/\s/g,'');
+  if(!value.startsWith('ONE1-')||value.length>40000)throw Error();
+  const [id,kind,sdp]=JSON.parse(atob(value.slice(5)));
+  if(typeof id!=='string'||!/^[0-9a-f]{24}$/.test(id)||kind!==type||typeof sdp!=='string'||!sdp.startsWith('v=0')||
+    !/^m=application /m.test(sdp)||/^m=(?!application )/m.test(sdp))throw Error();
+  return {id,description:{type,sdp}}
+}
+async function invitePeer(host){
+  if(pending||room?.game||links.size>=3)return;
+  let id,description,p;
+  if(host){
+    id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+    stage='host';room??={seat:0,count:1,game:null};
+  }else{
+    try{({id,description}=readCode('offer'))}catch{roomMessage='badCode';render();return}
+  }
+  try{
+    roomInput=roomMessage='';p=peer(host,id);p.busy=true;render();
+    if(!host)await p.pc.setRemoteDescription(description);
+    const desc=host?await p.pc.createOffer():await p.pc.createAnswer();
+    await p.pc.setLocalDescription(desc);await gather(p)
+  }catch{
+    if(p)lost(p);else{if(pending)drop(pending);if(!links.size)resetOnline();roomMessage='failed';render()}
+  }
+}
+async function acceptPeer(){
+  const p=pending;
+  if(!p?.host||p.busy||p.connecting)return;
+  try{
+    const {id,description}=readCode('answer');
+    if(id!==p.id)throw Error();
+    p.busy=true;roomMessage='';render();await p.pc.setRemoteDescription(description);
+    if(links.has(p)&&!p.ready){p.connecting=true;watch(p,30000);render()}
+  }catch{if(links.has(p)){p.busy=false;roomMessage='badCode';render()}}
 }
 
-// Online multiplayer uses server-authoritative state; local saves remain separate.
-Object.assign(D.en,{onlineInfo:'Create a private room or enter an invitation code. 2–4 players.',createRoom:'Create room',joinRoom:'Join room',roomCode:'Room code (12 characters)',resumeRoom:'Resume last room',room:'Room',copyInvite:'Copy invite link',copied:'Invite link copied.',copyFailed:'Copy the invitation manually.',waitingPlayers:'Waiting for players',startRoom:'Start game',hostWait:'Only the host can start the game or advance to the next round.',leaveRoom:'Leave room view',connecting:'Connecting…',unavailable:'Online service unavailable. Check your connection or server configuration.',notFound:'Room not found or expired.',unauthorized:'Join this room first.',full:'Room full or already started.',hostOnly:'Only the host can do this when the room is ready.',stale:'Room updated. Please try again.',notTurn:'Wait for your turn.',badAction:'This move is not allowed.',badCode:'Enter a valid 12-character room code.',onlineSetup:'The online server has not been deployed or configured for this copy. Local play is still available.',reconnect:'Reconnect',onlineSaved:'Online progress is saved on the server. Rooms expire after 24 hours without moves.',onlineHint:'Share the link; players join in their own browser.',nextOnline:'Next round',finishOnline:'Game finished',noNetwork:'Online play requires HTTP(S) and an active server.'});
-Object.assign(D.el,{onlineInfo:'Δημιούργησε ιδιωτικό δωμάτιο ή εισήγαγε κωδικό πρόσκλησης. 2–4 παίκτες.',createRoom:'Δημιουργία δωματίου',joinRoom:'Είσοδος στο δωμάτιο',roomCode:'Κωδικός δωματίου (12 χαρακτήρες)',resumeRoom:'Συνέχεια τελευταίου δωματίου',room:'Δωμάτιο',copyInvite:'Αντιγραφή πρόσκλησης',copied:'Η πρόσκληση αντιγράφηκε.',copyFailed:'Αντίγραψε τον σύνδεσμο χειροκίνητα.',waitingPlayers:'Αναμονή παικτών',startRoom:'Έναρξη παιχνιδιού',hostWait:'Μόνο ο δημιουργός του δωματίου μπορεί να ξεκινήσει ή να προχωρήσει στον επόμενο γύρο.',leaveRoom:'Έξοδος από την προβολή',connecting:'Σύνδεση…',unavailable:'Ο διακομιστής δεν είναι διαθέσιμος. Έλεγξε τη σύνδεση ή τη ρύθμιση του διακομιστή.',notFound:'Το δωμάτιο δεν βρέθηκε ή έληξε.',unauthorized:'Συνδέσου πρώτα στο δωμάτιο.',full:'Το δωμάτιο είναι γεμάτο ή το παιχνίδι έχει αρχίσει.',hostOnly:'Μόνο ο δημιουργός μπορεί να το κάνει όταν το δωμάτιο είναι έτοιμο.',stale:'Το δωμάτιο ενημερώθηκε. Δοκίμασε ξανά.',notTurn:'Περίμενε τη σειρά σου.',badAction:'Αυτή η κίνηση δεν επιτρέπεται.',badCode:'Εισήγαγε έγκυρο κωδικό 12 χαρακτήρων.',onlineSetup:'Ο διακομιστής online δεν έχει δημοσιευτεί ή ρυθμιστεί για αυτό το αντίγραφο. Το τοπικό παιχνίδι παραμένει διαθέσιμο.',reconnect:'Επανασύνδεση',onlineSaved:'Η online πρόοδος αποθηκεύεται στον διακομιστή. Τα δωμάτια λήγουν μετά από 24 ώρες χωρίς κινήσεις.',onlineHint:'Μοιράσου την πρόσκληση. Οι παίκτες συνδέονται από τον δικό τους browser.',nextOnline:'Επόμενος γύρος',finishOnline:'Το παιχνίδι ολοκληρώθηκε',noNetwork:'Το online παιχνίδι χρειάζεται HTTP(S) και ενεργό διακομιστή.'});
-// Keep the existing multiplayer implementation for a future release.
-// Switch to false only after the online connection is ready and tested.
-const ONE_ONLINE_COMING_SOON=true;
-D.en.onlineComingSoon='Coming Soon';
-D.el.onlineComingSoon='Σύντομα διαθέσιμο';
-let room=null,roomKey=null,roomBusy=false,roomPolling=false,roomGeneration=0,roomMessage='',roomTarget=500,roomInput='',selectedWild=null;
-const apiOrigin=()=>ONE_API_ORIGIN||location.origin;
-const onlineAvailable=()=>!ONE_ONLINE_COMING_SOON&&['http:','https:'].includes(location.protocol)&&(!!ONE_API_ORIGIN||location.hostname!=='ckmyapps.github.io');
-function onlineName(i){return i===room?.seat?t('you'):`${t('player')} ${i+1}`}
-function inviteURL(){const u=new URL(location.href);u.searchParams.delete('lang');u.searchParams.delete('online');u.searchParams.set('room',room.code);u.hash='';return u.href}
-function roomError(e){return Object.hasOwn(D.en,e?.message)?e.message:'unavailable'}
-async function requestOnline(path,method='GET',body,token=roomKey,rev=room?.revision){
- const headers={};if(token)headers.Authorization='Bearer '+token;if(rev!==undefined)headers['X-One-Revision']=String(rev);if(body!==undefined)headers['Content-Type']='application/json';
- const r=await fetch(apiOrigin().replace(/\/$/,'')+'/api/room'+path,{method,headers,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000),...(body!==undefined?{body:JSON.stringify(body)}:{})});let value;try{value=await r.json()}catch{throw Error('unavailable')}if(!r.ok)throw Error(value.error||'unavailable');return value;
+// Only public state and the recipient's own cards cross the channel.
+function viewFor(seat){
+  const s=hostGame;if(!s)return null;
+  return {turn:s.turn,round:s.round,dir:s.dir,phase:s.phase,color:s.color,points:s.points,winner:s.winner,
+    onePending:s.onePending,oneArmed:s.oneArmed===seat,drawn:s.turn===seat?s.drawn:null,
+    scores:s.scores,counts:s.hands.map(h=>h.length),hand:s.hands[seat],top:s.discard.at(-1),
+    stockCount:s.stock.length,events:s.events}
 }
-function rememberRoom(r){if(r.token)roomKey=r.token;if(roomKey){put('one.online.token.'+r.code,roomKey);put('one.online.last',r.code)}room=r;selectedWild=null;roomMessage='';const u=new URL(location.href);u.searchParams.set('room',r.code);try{history.replaceState(null,'',u)}catch{}}
-function openOnline(){if(ONE_ONLINE_COMING_SOON){goto('online');return}const target=onlineDestination(location.href,settings.lang);if(target){location.assign(target);return}roomInput=new URL(location.href).searchParams.get('room')||roomInput;goto('online')}
-function closeOnline(){roomGeneration++;roomBusy=false;roomPolling=false;room=null;roomKey=null;roomMessage='';selectedWild=null;const u=new URL(location.href);u.searchParams.delete('room');try{history.replaceState(null,'',u)}catch{}goto('home')}
-async function roomAction(path,method='POST',body,token=roomKey,rev=room?.revision){if(roomBusy||!onlineAvailable())return;roomBusy=true;roomMessage='connecting';const gen=roomGeneration;render();try{const r=await requestOnline(path,method,body,token,rev);if(gen!==roomGeneration)return;rememberRoom(r);if(path.endsWith('/move'))sound()}catch(e){if(gen!==roomGeneration)return;roomMessage=roomError(e);if(roomMessage==='stale'&&room){try{const fresh=await requestOnline('/'+room.code);if(gen===roomGeneration){rememberRoom(fresh);roomMessage='stale'}}catch{}}}finally{if(gen===roomGeneration){roomBusy=false;render()}}}
-function joinRoom(code){code=String(code||'').trim().toUpperCase();if(!/^[A-F0-9]{12}$/.test(code)){roomMessage='badCode';render();return}roomInput=code;const token=get('one.online.token.'+code,null);roomAction('/'+code+'/join','POST',undefined,token,undefined)}
-function roomMove(kind,extra={}){if(room&&!roomBusy)roomAction('/'+room.code+'/move','POST',{kind,...extra})}
+function frame(seat,error=''){
+  return {type:'state',seat,count:room.count,revision,game:viewFor(seat),error}
+}
+function syncRoom(){
+  const peers=[...links].filter(p=>p.ready);
+  revision++;room={seat:0,count:peers.length+1,game:viewFor(0)};
+  peers.forEach((p,i)=>{p.seat=i+1;send(p,frame(p.seat))});
+  selectedWild=null;roomMessage='';render()
+}
+const cardsById=new Map(E.deck().map(c=>[c.id,c]));
+function receiveView(m){
+  const {seat,count,game:g}=m;
+  const validSeat=i=>Number.isInteger(i)&&i>=0&&i<count;
+  if(!Number.isSafeInteger(m.revision)||m.revision<revision||!Number.isInteger(count)||count<2||
+    count>4||!validSeat(seat)||seat===0)throw Error();
+  if(g){
+    const vector=a=>Array.isArray(a)&&a.length===count&&a.every(Number.isSafeInteger);
+    if(!validSeat(g.turn)||!vector(g.counts)||!vector(g.scores)||!Number.isSafeInteger(g.stockCount)||
+      !Number.isSafeInteger(g.points)||!Number.isSafeInteger(g.round)||!Array.isArray(g.events)||
+      !(g.color===null||E.COLORS.includes(g.color))||!Array.isArray(g.hand)||g.hand.length!==g.counts[seat]||
+      !['turn','drawn','openingColor','challenge','roundOver','matchOver'].includes(g.phase)||
+      (g.winner!==null&&!validSeat(g.winner)))throw Error();
+    g.hand=g.hand.map(c=>cardsById.get(c.id));g.top=cardsById.get(g.top.id);
+    if(!g.top||g.hand.some(c=>!c))throw Error()
+  }
+  clearTimeout(ackTimer);roomBusy=false;selectedWild=null;
+  revision=m.revision;room={seat,count,game:g};stage='guest';
+  roomMessage=['badAction','stale'].includes(m.error)?m.error:'';
+  render()
+}
+function applyMove(s,seat,m){
+  if(m.kind==='catch')return E.catchOne(s,seat);
+  if(m.kind==='one')return s.oneArmed!==seat&&E.callOne(s,seat);
+  if(seat!==s.turn)return false;
+  switch(m.kind){
+    case 'play':return E.play(s,m.id,m.color);
+    case 'draw':return E.draw(s);
+    case 'pass':return E.pass(s);
+    case 'opening':return E.chooseOpening(s,m.color);
+    case 'challenge':case 'accept':return E.resolve(s,m.kind==='challenge');
+    default:return false
+  }
+}
+function hostMove(seat,m,p){
+  const err=m.revision!==revision?'stale':applyMove(hostGame,seat,m)?'':'badAction';
+  if(!err){syncRoom();return}
+  if(p)send(p,frame(seat,err));else{roomMessage=err;render()}
+}
+function roomMove(kind,extra={}){
+  if(!room?.game||roomBusy||room.game.phase==='matchOver')return;
+  const m={type:'move',revision,kind,...extra};
+  if(room.seat===0)hostMove(0,m);
+  else{
+    const p=[...links][0];roomBusy=true;ackTimer=setTimeout(()=>lost(p),20000);
+    send(p,m);render()
+  }
+  sound()
+}
+function lobby(msg){
+  const btn=(k,a,cl='')=>button(t(k),'room'+a,cl);
+  const actions=(...a)=>'<div class="actions">'+a.join('')+'</div>';
+  const field=(key,out=false)=>`<label>${t(key)}<textarea dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" rows="2" maxlength="40000" id="${out?'roomOutput':'roomCode'}" class="room-input" ${out?'readonly':''}>${esc(out?pending.code:roomInput)}</textarea></label>`;
+  let body='';
+  if(!window.RTCPeerConnection)body=t('unsupported');
+  else if(stage==='ended')body=actions(btn('retryRoom','Reset','primary'));
+  else if(stage==='menu'){
+    body=`<p>${t('onlineInfo')}</p>${select('roomTarget',t('target'),[[0,'quick'],[500,'points']],roomTarget)}`+
+      actions(btn('createRoom','Create','primary'),btn('joinRoom','Join'));
+  }else if(pending){
+    const p=pending;
+    if(p.busy)body=`<p role="status">${t(p.connecting||p.code?'connecting':'preparing')}</p>`;
+    else{
+      body=`<p>${t(p.host?'inviteHelp':'replyHelp')}</p>`+field(p.host?'invite':'reply',true)+actions(btn('copyCode','Copy'));
+      if(p.host)body+=field('reply')+actions(btn('acceptReply','Accept','primary'));
+    }
+    body+=actions(btn('cancel','CancelInvite','quiet'));
+  }else if(stage==='join'){
+    body=`<p>${t('guestHelp')}</p>`+field('invite')+actions(btn('makeReply','Reply','primary'),btn('back','Reset','quiet'));
+  }else if(stage==='host'){
+    body=actions(room.count>=2?btn('startRoom','Start','primary'):'',room.count<4?btn('addFriend','Create'):'')
+  }else body=`<p>${t(stage==='guest'?'hostWait':'connecting')}</p>`;
+  const count=room&&room.count>1?`<div class="peer-count">${t('connected')} · ${room.count}/4 · ${t('player')} ${room.seat+1}</div>`:'';
+  return `<section class="panel peer-panel"><h1>${t('online')}</h1>${count}${msg}${body}<small>${t('tip')} ${t('onlineSaved')}</small></section>`
+}
+async function copyCode(){
+  const el=q('#roomOutput');if(!el)return;
+  el.focus();el.select();el.setSelectionRange(0,el.value.length);
+  let ok=false;
+  try{await navigator.clipboard.writeText(el.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}
+  if(el.isConnected)q('[data-action="roomCopy"]').textContent=t(ok?'copied':'copyFailed')
+}
+document.addEventListener('input',e=>{if(e.target.id==='roomCode')roomInput=e.target.value});
 function roomPlayable(g,c){return ['turn','drawn'].includes(g.phase)&&(g.phase!=='drawn'||c.id===g.drawn)&&(!c.color||c.color===g.color||(c.kind===g.top.kind&&(c.kind!=='number'||c.value===g.top.value)))}
 function onlineEvent(e){const [a,b,c,d]=e.args||[];switch(e.key){case 'start':return t('startLog');case 'played':return `${onlineName(a)}: ${t('played')} ${cardName({kind:b,value:c,color:d})}`;case 'drew':return `${onlineName(a)} ${t('drew')}`;case 'penalty':return `${onlineName(a)} ${t('penalty')} ${b} ${t('cards')}.`;case 'one':case 'caught':return `${onlineName(a)} ${t(e.key)}`;case 'color':return `${t('color')} ${t(a)}`;case 'challengeWin':case 'challengeLose':return `${onlineName(a)}: ${t(e.key)}`;case 'won':return `${onlineName(a)} ${t('won')} ${b} ${t('pointWord')}`;default:return ''}}
 function onlineView(){const msg=`<div role="status" class="notice">${roomMessage?esc(t(roomMessage)):''}</div>`;const back=button(t('leaveRoom'),'onlineBack','quiet');
- if(ONE_ONLINE_COMING_SOON)return `<section class="panel"><h1>${t('online')}</h1><p>${t('onlineComingSoon')}</p><div class="actions">${button(t('back'),'onlineBack','quiet')}</div></section>`;
- if(!onlineAvailable())return `<section class="panel"><h1>${t('online')}</h1><p>${t(location.protocol==='file:'?'noNetwork':'onlineSetup')}</p><div class="actions">${back}</div></section>`;
- if(!room)return `<section class="panel"><h1>${t('online')}</h1><p>${t('onlineInfo')}</p>${select('roomTarget',t('target'),[[0,'quick'],[500,'points']],roomTarget)}<div class="actions">${button(t('createRoom'),'roomCreate','primary',roomBusy)}</div><div class="setting"><label for="roomCode">${t('roomCode')}</label><input id="roomCode" class="room-input" value="${esc(roomInput)}" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" ${roomBusy?'disabled':''}></div><div class="actions">${button(t('joinRoom'),'roomJoin','',roomBusy)}${get('one.online.last',null)?button(t('resumeRoom'),'roomResume','',roomBusy):''}</div>${msg}<div class="actions">${back}</div></section>`;
- const top=`<div class="turnbar"><span>${t('room')}: <strong>${room.code}</strong> · ${onlineName(room.seat)} · ${room.count}/4</span><div class="actions">${button(t('copyInvite'),'roomCopy','small-btn')}${back}</div></div>`;const g=room.game;
- if(!g)return `<section class="panel"><h1>${t('online')}</h1>${top}<p>${t('onlineHint')}</p><input class="room-input" id="inviteLink" readonly value="${esc(inviteURL())}" aria-label="${esc(t('copyInvite'))}"><p>${t('waitingPlayers')} · ${room.count}/4</p><div class="opponents">${Array.from({length:room.count},(_,i)=>`<div class="player"><strong>${onlineName(i)}</strong></div>`).join('')}</div><p>${room.seat!==0?t('hostWait'):''}</p>${room.seat===0?button(t('startRoom'),'roomStart','primary',roomBusy||room.count<2):''}${msg}</section>`;
+ if(!room?.game)return lobby(msg);
+ const g=room.game,top=`<div class="turnbar"><strong>${t('player')} ${room.seat+1} · ${room.count}/4</strong>${back}</div>`;
  if(['roundOver','matchOver'].includes(g.phase))return `<section class="panel">${top}<h1>${t('result')}</h1><div class="result-name">${onlineName(g.winner)} ${t(g.phase==='matchOver'?'matchWinner':'winner')}</div><p class="result-score">+${g.points}</p><table class="score-table"><tbody>${g.scores.map((v,i)=>`<tr><td>${onlineName(i)}</td><td>${v}</td></tr>`).join('')}</tbody></table>${g.phase==='roundOver'?(room.seat===0?button(t('nextOnline'),'roomNext','primary',roomBusy):`<p>${t('hostWait')}</p>`):`<p>${t('finishOnline')}</p>`}${msg}</section>`;
  const own=g.turn===room.seat,act=own&&!roomBusy,canPlay=act&&['turn','drawn'].includes(g.phase),call=!roomBusy&&(g.onePending===room.seat||(canPlay&&g.hand.length===2&&!g.oneArmed)),catchable=!roomBusy&&g.onePending!==null&&g.onePending!==room.seat&&['turn','drawn','challenge'].includes(g.phase),choose=act&&(g.phase==='openingColor'||(selectedWild!==null&&canPlay&&g.hand.some(c=>c.id===selectedWild&&roomPlayable(g,c))));
  const colors=choose?`<div class="notice">${t('choose')}</div><div class="color-picker">${E.COLORS.map(c=>button(t(c),'roomColor:'+c,c)).join('')}</div>${selectedWild!==null?button(t('cancel'),'roomCancel'):''}`:'';
  return `<div class="game">${top}<div class="turnbar"><span>${t('round')} ${g.round} · ${g.dir===1?'↻':'↺'} ${t(g.dir===1?'clockwise':'counter')}</span><span class="status-text">${own?t('yourTurn'):`${t('turn')}: ${onlineName(g.turn)}`}</span></div><div class="opponents">${g.counts.map((n,i)=>`<div class="player ${g.turn===i?'active':''} ${room.seat===i?'self':''}"><div><strong>${onlineName(i)}</strong><small>${g.scores[i]} ${t('score')}</small></div><span class="count"><i class="mini-back"></i>${n}${n===1?' · ONE':''}</span></div>`).join('')}</div><section class="tabletop"><div><div class="piles"><div class="pile"><button class="playing back" data-action="roomMove:draw" ${act&&g.phase==='turn'?'':'disabled'} aria-label="${esc(t('draw'))}"><span class="card-glyph">ONE</span></button><div class="pile-label">${t('stock')} · ${g.stockCount}</div></div><div class="pile">${card(g.top)}<div class="pile-label">${t('discard')}</div></div></div><div class="active-color">${g.color?`<span class="color-dot ${g.color}-dot"></span>${t('activeColor')}: ${t(g.color)}`:t('choose')}</div></div></section><section class="hand-panel"><div class="hand-head"><strong>${t('yourHand')}</strong><div class="actions">${button(t('call'),'roomMove:one','one-btn',!call)}${catchable?button(t('catch'),'roomMove:catch','small-btn'):''}${button(t('draw'),'roomMove:draw','',!(act&&g.phase==='turn'))}${act&&g.phase==='drawn'?button(t('pass'),'roomMove:pass'):''}</div></div><div class="hand">${g.hand.map(c=>card(c,'roomPlay:'+c.id,canPlay&&roomPlayable(g,c))).join('')}</div>${colors}${act&&g.phase==='challenge'?`<div class="notice">${t('challengeBody')}</div><div class="actions">${button(t('accept'),'roomMove:accept','primary')}${button(t('challenge'),'roomMove:challenge')}</div>`:''}</section>${msg}<div class="eventlog">${g.events.slice(-3).map(e=>`<span>${esc(onlineEvent(e))}</span>`).join('')}</div><div class="footer-link">${t('onlineSaved')}</div></div>`;
 }
-function onlineAction(kind,v){switch(kind){case 'onlineBack':closeOnline();break;case 'roomCreate':roomAction('','POST',{target:roomTarget},null,undefined);break;case 'roomJoin':joinRoom(roomInput);break;case 'roomResume':joinRoom(get('one.online.last',''));break;case 'roomStart':roomAction('/'+room.code+'/start');break;case 'roomNext':roomAction('/'+room.code+'/next');break;case 'roomMove':roomMove(v);break;case 'roomPlay':{const g=room?.game,c=g?.hand.find(c=>c.id===Number(v));if(!c||!roomPlayable(g,c)||g.turn!==room.seat)return;if(c.color)roomMove('play',{id:c.id});else{selectedWild=c.id;render()}break}case 'roomColor':if(room?.game.phase==='openingColor')roomMove('opening',{color:v});else if(selectedWild!==null)roomMove('play',{id:selectedWild,color:v});break;case 'roomCancel':selectedWild=null;render();break;case 'roomCopy':{const url=inviteURL();navigator.clipboard?.writeText(url).then(()=>{roomMessage='copied';render()}).catch(()=>prompt(t('copyFailed'),url));if(!navigator.clipboard)prompt(t('copyFailed'),url);break}}}
-setInterval(async()=>{if(screen!=='online'||!room||roomBusy||roomPolling||document.hidden)return;const gen=roomGeneration;roomPolling=true;try{const r=await requestOnline('/'+room.code);if(gen===roomGeneration&&!roomBusy&&room&&r.revision>room.revision){rememberRoom(r);render()}else if(gen===roomGeneration&&!roomBusy&&roomMessage==='unavailable'){roomMessage='';render()}}catch(e){if(gen===roomGeneration&&!roomBusy){const m=roomError(e);if(roomMessage!==m){roomMessage=m;render()}}}finally{if(gen===roomGeneration)roomPolling=false}},1500);
-document.addEventListener('input',e=>{if(e.target.id==='roomCode')roomInput=e.target.value});
+function onlineAction(kind,v){
+  if(screen!=='online')return;
+  switch(kind){
+    case 'onlineBack':closeOnline();break;
+    case 'roomReset':resetOnline();render();break;
+    case 'roomJoin':resetOnline('join');render();break;
+    case 'roomCreate':invitePeer(true);break;
+    case 'roomReply':invitePeer(false);break;
+    case 'roomAccept':acceptPeer();break;
+    case 'roomCopy':copyCode();break;
+    case 'roomCancelInvite':
+      if(pending)drop(pending);
+      if(!room||room.count<2)resetOnline();
+      roomInput=roomMessage='';render();break;
+    case 'roomStart':
+      if(room?.seat===0&&room.count>=2&&!hostGame&&!pending){
+        hostGame=E.create({mode:'local',target:roomTarget,count:room.count});syncRoom()
+      }
+      break;
+    case 'roomNext':if(hostGame&&E.nextRound(hostGame))syncRoom();break;
+    case 'roomMove':roomMove(v);break;
+    case 'roomPlay':{const g=room?.game,c=g?.hand.find(c=>c.id===Number(v));if(!c||!roomPlayable(g,c)||g.turn!==room.seat)return;if(c.color)roomMove('play',{id:c.id});else{selectedWild=c.id;render()}break}
+    case 'roomColor':if(room?.game.phase==='openingColor')roomMove('opening',{color:v});else if(selectedWild!==null)roomMove('play',{id:selectedWild,color:v});break;
+    case 'roomCancel':selectedWild=null;render();break;
+  }
+}
 
 function statsView(){return `<section class="panel"><h1>${t('stats')}</h1><div class="stats-grid">${['games','wins','losses','rounds','best'].map(k=>`<div class="stat"><strong>${esc(stats[k])}</strong>${t(k)}</div>`).join('')}</div><p class="muted">${t('singleStats')}</p><div class="actions">${button(t('reset'),'reset')}${button(t('back'),'home')}</div></section>`}
 function eventText(e){const [a,b,c,d]=e.args||[];switch(e.key){case 'start':return t('startLog');case 'played':return `${name(a)}: ${t('played')} ${cardName({kind:b,value:c,color:d})}`;case 'drew':return `${name(a)} ${t('drew')}`;case 'penalty':return `${name(a)} ${t('penalty')} ${b} ${t('cards')}.`;case 'one':case 'caught':return `${name(a)} ${t(e.key)}`;case 'color':return `${t('color')} ${t(a)}`;case 'challengeWin':case 'challengeLose':return `${name(a)}: ${t(e.key)}`;case 'won':return `${name(a)} ${t('won')} ${b} ${t('pointWord')}`;default:return ''}}
@@ -147,9 +401,5 @@ function action(a){const [kind,v,w]=a.split(':');if(kind==='onlineBack'||kind.st
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled){action(b.dataset.action)}});
 document.addEventListener('change',e=>{const {id,value}=e.target;if(id==='roomTarget'){roomTarget=Number(value);render()}else if(['lang','theme','sound'].includes(id)){settings[id]=value;put('one.settings.v1',settings);render()}else if(['mode','count','difficulty','target'].includes(id)){setup[id]=['count','target'].includes(id)?Number(value):value;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen&&modal.querySelector('[data-action="close"]'))closeModal()});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(screen==='settings')render()});window.addEventListener('appinstalled',()=>{installPrompt=null;if(screen==='settings')render()});if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-const launch=new URL(location.href),invited=launch.searchParams.get('room'),handoff=launch.searchParams.get('online')==='1';
-if(handoff&&['en','el'].includes(launch.searchParams.get('lang'))){settings.lang=launch.searchParams.get('lang');put('one.settings.v1',settings)}
-if(handoff){launch.searchParams.delete('online');launch.searchParams.delete('lang');try{history.replaceState(null,'',launch)}catch{}}
-if(invited||handoff)openOnline();else render();
-})();
-</script></body></html>
+if(new URL(location.href).searchParams.get('online')==='1')openOnline();else render();
+})();</script></body></html>

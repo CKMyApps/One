@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         assert page.locator('.menu button').evaluate_all('els=>els.map(e=>e.innerText)')==['NEW GAME','LOAD GAME','ONLINE GAME','STATISTICS','HOW TO','SETTINGS']
         page.locator('.one-logo').wait_for();image_ok('.one-logo');no_overflow()
         if w==393:page.screenshot(path='/mnt/data/ONE-0.1.2-menu-mobile.png',full_page=True)
-        click('online');assert page.get_by_text('Online play requires HTTP(S) and an active server.',exact=False).is_visible();click('home')
+        click('online');assert page.locator('[data-action=roomCreate]').is_visible() and page.locator('[data-action=roomJoin]').is_visible();click('home')
         click('how');assert page.locator('.rules p').count()==7;assert page.locator('#lang').count()==0;click('home')
         click('settings');assert page.locator('.rules').count()==0
         for id in ('lang','theme','sound'):assert page.locator('#'+id).is_visible()
@@ -39,6 +39,6 @@ with sync_playwright() as pw:
         page.locator('#sound').select_option('off');assert page.locator('#sound').input_value()=='off';no_overflow()
         if w==393:page.screenshot(path='/mnt/data/ONE-0.1.2-settings-el.png',full_page=True)
         click('home');click('how');assert page.locator('.rules p').count()==7;assert page.get_by_role('heading',name='Οδηγίες παιχνιδιού').is_visible()
-        page.close();print(f'PASS {w}x{h}: menu sequence, logo, online notice, separate rules, EN/EL settings, QR, Credits and responsive layout')
+        page.close();print(f'PASS {w}x{h}: menu sequence, logo, online lobby, separate rules, EN/EL settings, QR, Credits and responsive layout')
     assert not errors,errors
     b.close()

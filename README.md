@@ -1,7 +1,7 @@
-# Online update
-**Read [README-ONLINE.md](README-ONLINE.md) first for the 0.1.3 BOWL-style online setup.** The previous offline documentation below is retained; the new README supersedes any old online instructions.
+# ONE — Build 0.1.5
 
-# ONE — Build 0.1.3
+[Online Game · 2–4 players · Οδηγίες σύνδεσης](README-ONLINE.md)
+
 CK My Apps · Free web game
 
 ## English (US)
@@ -19,7 +19,7 @@ Then open `http://localhost:8000/`. The HTML contains the game engine, UI, CSS a
 1. Create a repository named `ONE` under your account.
 2. Upload the extracted files (with `index.html` at the publishing root).
 3. In repository Settings → Pages, select Deploy from a branch, then `main` / `(root)`.
-4. Once published, open the Pages URL. No backend is required for offline/local gameplay. Online Game is implemented; see README-ONLINE.md for server activation and testing.
+4. Once published, open the Pages URL. No backend is required for offline/local gameplay. Online Game uses direct WebRTC connections. See README-ONLINE.md.
 
 ### Features
 - 108-card classic deck; 2–4 players.
@@ -28,7 +28,7 @@ Then open `http://localhost:8000/`. The HTML contains the game engine, UI, CSS a
 - English (US) and Greek, System/Light/Dark, sound effects, credits.
 - One autosave and manual save per browser/origin; match statistics. Starting a new game replaces the previous save.
 - Responsive original vector/CSS cards, solid color with white numbers; PWA manifest, icons and service worker.
-- No ads, paid features or account. Donations are optional and unlock nothing. Online Game is a clearly labeled information screen, not working online multiplayer; a backend must still be connected. Donate and Credits are in Settings, and How to is separate. Optional PayPal donations use the latest previously supplied link and original QR posters from the CK My Apps library, both decoded and checked against the same URL.
+- No ads, paid features or account. Donations are optional and unlock nothing. Online Game connects 2–4 players by exchanging codes. Donate and Credits are in Settings, and How to is separate. Optional PayPal donations use the latest previously supplied link and original QR posters from the CK My Apps library, both decoded and checked against the same URL.
 
 ### Rules and art
 The implementation follows the classic 108-card rule set, not the newer 112-card variants. References: https://www.unorules.com/ and https://en.wikipedia.org/wiki/Uno_(card_game). Card graphics, symbols and game code are unchanged from 0.1.0. The approved ONE logo is used on the main menu. No official Mattel artwork is included; the approved ONE logo is inspired by retro card-game branding and has not undergone trademark review. ONE is independent and not affiliated with Mattel. Name clearance has not been performed.
@@ -49,7 +49,7 @@ Run `node test-engine.js`. The browser tests require Python, Playwright and Chro
 ### Περιεχόμενο
 Κλασική τράπουλα 108 καρτών, 2–4 παίκτες, παιχνίδι κατά του υπολογιστή με τρεις δυσκολίες και τοπικό παιχνίδι στην ίδια συσκευή με κρυφές κάρτες κατά την εναλλαγή παικτών. Γρήγορος γύρος ή παιχνίδι 500 βαθμών, ειδικές κάρτες, αμφισβήτηση +4, δήλωση ONE!, ποινή δύο καρτών, ανακάτεμα στοίβας και βαθμολογία. Ελληνικά και αμερικανικά αγγλικά, φωτεινή/σκοτεινή εμφάνιση, ηχητικά εφέ, συντελεστές. Μία τοπική αποθήκευση ανά browser/ιστότοπο και στατιστικά. Η νέα παρτίδα αντικαθιστά την προηγούμενη αποθήκευση.
 
-Η επιλογή Online Game εμφανίζει ενημέρωση: δεν έχει ακόμη συνδεθεί διακομιστής multiplayer. Οι προαιρετικές δωρεές PayPal και οι συντελεστές βρίσκονται στις Ρυθμίσεις, ενώ οι οδηγίες είναι ξεχωριστή επιλογή. Οι δύο αρχικοί κωδικοί QR από τη βιβλιοθήκη ελέγχθηκαν ότι οδηγούν στο ίδιο PayPal URL που είχε δοθεί από τον δημιουργό. Δεν έγινε δημοσίευση στο GitHub. Το παιχνίδι χρησιμοποιεί πρωτότυπο κώδικα και κάρτες σχεδιασμένες με CSS και SVG, χωρίς επίσημα γραφικά της Mattel. Δεν έχει ολοκληρωθεί νομικός έλεγχος του ονόματος.
+Στο διαδικτυακό παιχνίδι συνδέονται 2–4 παίκτες με ανταλλαγή κωδικών μέσω WebRTC. Οι προαιρετικές δωρεές PayPal και οι συντελεστές βρίσκονται στις Ρυθμίσεις, ενώ οι οδηγίες είναι ξεχωριστή επιλογή. Οι δύο αρχικοί κωδικοί QR από τη βιβλιοθήκη ελέγχθηκαν ότι οδηγούν στο ίδιο PayPal URL που είχε δοθεί από τον δημιουργό. Το παιχνίδι χρησιμοποιεί πρωτότυπο κώδικα και κάρτες σχεδιασμένες με CSS και SVG, χωρίς επίσημα γραφικά της Mattel. Δεν έχει ολοκληρωθεί νομικός έλεγχος του ονόματος.
 
 ### Δοκιμές
 19 έλεγχοι μηχανισμών, μεταξύ των οποίων 270 πλήρη προσομοιωμένα παιχνίδια AI. Επιπλέον έλεγχοι UI στο Chromium με προσομοιωμένη αποθήκευση, σε διαστάσεις desktop, κινητού portrait/landscape και tablet. Ο πραγματικός έλεγχος τοπικής HTTP/file πλοήγησης μπλοκαρίστηκε από πολιτική του περιβάλλοντος. Εκκρεμούν δοκιμές πραγματικής αποθήκευσης, service worker/PWA και Safari σε πραγματικές συσκευές. Δες τα `test-results.txt` και `browser-results.txt`.

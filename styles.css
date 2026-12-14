@@ -13,3 +13,12 @@
 @media(max-height:540px) and (orientation:landscape){.home{min-height:0;gap:20px}.one-logo{max-height:68dvh;max-width:100%;width:auto}.menu{gap:5px}.menu button{min-height:34px;padding:6px 10px}}
 
 .room-input{width:100%;min-width:0;padding:.75rem;border:1px solid currentColor;border-radius:.5rem;background:var(--panel);color:inherit;font:inherit}.color-picker button.red{background:#d52d36;color:white}.color-picker button.yellow{background:#cc8500;color:white}.color-picker button.green{background:#128044;color:white}.color-picker button.blue{background:#2457d6;color:white}.turnbar{flex-wrap:wrap}.turnbar .actions{flex-wrap:wrap}.room-input:focus{outline:2px solid currentColor}
+.peer-panel{max-width:570px}.peer-panel p{line-height:1.45;margin:.65rem 0 1rem}
+.peer-panel h1{margin-bottom:.4em}.peer-panel h2{font-size:1.1rem;margin-top:1.2em}
+.peer-panel .actions{margin:12px 0;gap:10px}.peer-panel .actions button{flex:1}
+.peer-panel .room-input{font:16px/1.3 monospace;background:var(--bg);border:1px solid var(--line);resize:vertical;display:block;margin-top:.4rem;overflow-wrap:anywhere}
+.peer-panel small{color:var(--muted);line-height:1.45;display:block;margin-top:1em}
+.peer-panel label{display:block;font-weight:650}.peer-panel .notice{margin:10px 0}
+.peer-panel .peer-count{font-weight:750;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.peer-panel .peer-count:before{content:"";display:inline-block;border-radius:50%;width:.65em;height:.65em;background:#2ba869;margin-right:.55em}
+.peer-panel .setting{flex-wrap:wrap}.peer-panel .setting select{max-width:100%}
