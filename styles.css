@@ -22,3 +22,6 @@
 .peer-panel .peer-count{font-weight:750;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .peer-panel .peer-count:before{content:"";display:inline-block;border-radius:50%;width:.65em;height:.65em;background:#2ba869;margin-right:.55em}
 .peer-panel .setting{flex-wrap:wrap}.peer-panel .setting select{max-width:100%}
+
+/* Home uses the large ONE logo as its only wordmark. */
+header.home-header{justify-content:flex-end}header.home-header .wordmark{display:none}
