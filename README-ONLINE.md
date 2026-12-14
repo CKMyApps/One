@@ -1,3 +1,21 @@
+# ONE – Build 0.1.3: BOWL-style hosted multiplayer
+
+**Status: deployment-ready code, not a deployed online service.** The site URL remains empty until the ONE server and its separate D1 database are actually provisioned. Never use the BOWL endpoint or an invented URL.
+
+## Ελληνικά — ίδια υποδομή με το BOWL
+
+Το `python3 worker/build.py` παράγει το αυτοτελές `dist/server/index.js`, με ενσωματωμένα τα αρχεία του παιχνιδιού και το API δωματίων. Χρειάζεται ξεχωριστό site/Worker με βάση D1 (binding `DB`, σχήμα `worker/schema.sql`). Όταν δημοσιευτεί και δοκιμαστεί πραγματικά το site του ONE, βάλε το επιβεβαιωμένο HTTPS URL του στο `ONE_ONLINE_SITE` στο `online-config.js`, άφησε το `ONE_API_ORIGIN` κενό, εκτέλεσε `python3 prepare-public.py` και δημοσίευσε το νέο HTML και service worker στο Pages. Το ONLINE GAME μεταφέρει τον παίκτη εκεί, διατηρεί τη γλώσσα του και μεταφέρει έγκυρο κωδικό πρόσκλησης χωρίς να μεταφέρει προσωπικά tokens. Οι τοπικές αποθηκεύσεις στο GitHub Pages παραμένουν εκεί. Όσο η διεύθυνση είναι κενή, εμφανίζεται το μήνυμα μη ενεργοποιημένου backend.
+
+## English (US) — BOWL-style site handoff
+
+Run `python3 worker/build.py` to generate `dist/server/index.js`. This bundle serves static assets and the existing authoritative room API on the same origin; it needs a separately provisioned D1 database bound as `DB` with `worker/schema.sql`. After provisioning and verifying the real ONE site, set `ONE_ONLINE_SITE` to its HTTPS URL (leave `ONE_API_ORIGIN` empty), regenerate the Pages files using `python3 prepare-public.py` and publish the updated HTML and service worker. GitHub Pages then hands off online play to the separate site, with language and valid invitation code preserved; private tokens are never included in the redirect. The local saves remain on the Pages origin. Direct API configuration is still available as an alternative below.
+
+Local verification: `node test-engine.js`, `node worker/test-online.mjs`, `python3 worker/build.py`, `node worker/test-site.mjs`. The site test uses an in-memory SQLite D1 adapter, not a live hosted service.
+
+---
+
+## Previous 0.1.2 direct Worker/API setup
+
 # ONE – Build 0.1.2: Online Game
 CK My Apps · Free Web Game · HTML / CSS / JavaScript / PWA
 

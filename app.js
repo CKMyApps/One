@@ -46,5 +46,8 @@ function action(a){const [kind,v,w]=a.split(':');if(kind==='onlineBack'||kind.st
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled){action(b.dataset.action)}});
 document.addEventListener('change',e=>{const {id,value}=e.target;if(id==='roomTarget'){roomTarget=Number(value);render()}else if(['lang','theme','sound'].includes(id)){settings[id]=value;put('one.settings.v1',settings);render()}else if(['mode','count','difficulty','target'].includes(id)){setup[id]=['count','target'].includes(id)?Number(value):value;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen&&modal.querySelector('[data-action="close"]'))closeModal()});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(screen==='settings')render()});window.addEventListener('appinstalled',()=>{installPrompt=null;if(screen==='settings')render()});if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-const invited=new URL(location.href).searchParams.get('room');if(invited){roomInput=invited;screen='online'}render();
+const launch=new URL(location.href),invited=launch.searchParams.get('room'),handoff=launch.searchParams.get('online')==='1';
+if(handoff&&['en','el'].includes(launch.searchParams.get('lang'))){settings.lang=launch.searchParams.get('lang');put('one.settings.v1',settings)}
+if(handoff){launch.searchParams.delete('online');launch.searchParams.delete('lang');try{history.replaceState(null,'',launch)}catch{}}
+if(invited||handoff)openOnline();else render();
 })();

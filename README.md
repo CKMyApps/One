@@ -1,7 +1,7 @@
 # Online update
-**Read [README-ONLINE.md](README-ONLINE.md) first for the 0.1.2 online setup.** The previous offline documentation below is retained; the new README supersedes any old online instructions.
+**Read [README-ONLINE.md](README-ONLINE.md) first for the 0.1.3 BOWL-style online setup.** The previous offline documentation below is retained; the new README supersedes any old online instructions.
 
-# ONE — Build 0.1.2
+# ONE — Build 0.1.3
 CK My Apps · Free web game
 
 ## English (US)

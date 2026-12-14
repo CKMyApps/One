@@ -76,9 +76,22 @@ function home(){return `<div class="home"><section class="hero"><h1 class="logo-
 function setupView(){return `<section class="panel"><h1>${t('newGame')}</h1>${select('mode',t('mode'),[['solo','solo'],['local','local']],setup.mode)}${select('count',t('players'),[[2,'2'],[3,'3'],[4,'4']],setup.count)}${setup.mode==='solo'?select('difficulty',t('difficulty'),[['easy','easy'],['normal','normal'],['hard','hard']],setup.difficulty):''}${select('target',t('target'),[[500,'points'],[0,'quick']],setup.target)}${hasSave()?`<p class="muted">${t('replace')}</p>`:''}<div class="actions">${button(t('start'),'start','primary')}${button(t('back'),'home')}</div></section>`}
 function settingsView(){return `<section class="panel settings-panel"><h1>${t('settings')}</h1>${select('lang',t('language'),[['en','English (US)'],['el','Ελληνικά']],settings.lang)}${select('theme',t('appearance'),[['system','system'],['light','light'],['dark','dark']],settings.theme)}${select('sound',t('sound'),[['on','on'],['off','off']],settings.sound)}<section class="settings-section donation" aria-labelledby="donate-title"><h2 id="donate-title">${t('donate')}</h2><p>${t('donateInfo')}</p><a class="qr-link" href="${paypal}" target="_blank" rel="noopener noreferrer"><img class="donation-qr" src="${settings.lang==='el'?assets.qrEl:assets.qrEn}" alt="${esc(t('qrAlt'))}" width="1080" height="1080"></a><a class="donate-button" href="${paypal}" target="_blank" rel="noopener noreferrer">${t('donatePayPal')}</a><a class="support-link" href="${support}" target="_blank" rel="noopener noreferrer">${t('supportPage')}</a></section><section class="settings-section credits-section" aria-labelledby="credits-title"><h2 id="credits-title">${t('credits')}</h2><p><strong>${t('creditText')}</strong></p><a class="ck-link" href="${ckSite}" target="_blank" rel="noopener noreferrer"><img class="ck-logo" src="${assets.ck}" width="256" height="256" alt="CK My Apps"><span>CK My Apps</span></a><p class="muted">${t('versionNote')}</p></section>${installPrompt?`<div class="actions">${button(t('install'),'install')}</div>`:''}<div class="actions">${button(t('back'),'home')}</div></section>`}
 function howView(){return `<section class="panel"><h1>${t('how')}</h1><section class="rules">${Array.from({length:7},(_,i)=>`<p>${t('rule'+(i+1))}</p>`).join('')}</section><div class="actions">${button(t('back'),'home')}</div></section>`}
-// Set to your actual deployed Worker origin, without a trailing slash.
-// Empty: same-origin API on a Worker or local development server.
+// BOWL-style hosted game. Set to the verified ONE HTTPS site after deployment.
+// Leave empty until the separate ONE site is actually provisioned.
+const ONE_ONLINE_SITE = '';
+// Optional alternative: direct API origin. Empty uses the current origin.
 const ONE_API_ORIGIN = '';
+function onlineDestination(href,lang,site=ONE_ONLINE_SITE){
+ if(!site)return null;
+ try{
+  const source=new URL(href),target=new URL(site);
+  if(source.hostname!=='ckmyapps.github.io'||target.protocol!=='https:'||target.origin===source.origin||target.username||target.password)return null;
+  target.search='';target.hash='';target.searchParams.set('online','1');
+  if(['en','el'].includes(lang))target.searchParams.set('lang',lang);
+  const code=source.searchParams.get('room');if(code&&/^[A-F0-9]{12}$/i.test(code))target.searchParams.set('room',code.toUpperCase());
+  return target.href;
+ }catch{return null}
+}
 
 // Online multiplayer uses server-authoritative state; local saves remain separate.
 Object.assign(D.en,{onlineInfo:'Create a private room or enter an invitation code. 2–4 players.',createRoom:'Create room',joinRoom:'Join room',roomCode:'Room code (12 characters)',resumeRoom:'Resume last room',room:'Room',copyInvite:'Copy invite link',copied:'Invite link copied.',copyFailed:'Copy the invitation manually.',waitingPlayers:'Waiting for players',startRoom:'Start game',hostWait:'Only the host can start the game or advance to the next round.',leaveRoom:'Leave room view',connecting:'Connecting…',unavailable:'Online service unavailable. Check your connection or server configuration.',notFound:'Room not found or expired.',unauthorized:'Join this room first.',full:'Room full or already started.',hostOnly:'Only the host can do this when the room is ready.',stale:'Room updated. Please try again.',notTurn:'Wait for your turn.',badAction:'This move is not allowed.',badCode:'Enter a valid 12-character room code.',onlineSetup:'The online server has not been deployed or configured for this copy. Local play is still available.',reconnect:'Reconnect',onlineSaved:'Online progress is saved on the server. Rooms expire after 24 hours without moves.',onlineHint:'Share the link; players join in their own browser.',nextOnline:'Next round',finishOnline:'Game finished',noNetwork:'Online play requires HTTP(S) and an active server.'});
@@ -94,7 +107,7 @@ async function requestOnline(path,method='GET',body,token=roomKey,rev=room?.revi
  const r=await fetch(apiOrigin().replace(/\/$/,'')+'/api/room'+path,{method,headers,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000),...(body!==undefined?{body:JSON.stringify(body)}:{})});let value;try{value=await r.json()}catch{throw Error('unavailable')}if(!r.ok)throw Error(value.error||'unavailable');return value;
 }
 function rememberRoom(r){if(r.token)roomKey=r.token;if(roomKey){put('one.online.token.'+r.code,roomKey);put('one.online.last',r.code)}room=r;selectedWild=null;roomMessage='';const u=new URL(location.href);u.searchParams.set('room',r.code);try{history.replaceState(null,'',u)}catch{}}
-function openOnline(){roomInput=new URL(location.href).searchParams.get('room')||roomInput;goto('online')}
+function openOnline(){const target=onlineDestination(location.href,settings.lang);if(target){location.assign(target);return}roomInput=new URL(location.href).searchParams.get('room')||roomInput;goto('online')}
 function closeOnline(){roomGeneration++;roomBusy=false;roomPolling=false;room=null;roomKey=null;roomMessage='';selectedWild=null;const u=new URL(location.href);u.searchParams.delete('room');try{history.replaceState(null,'',u)}catch{}goto('home')}
 async function roomAction(path,method='POST',body,token=roomKey,rev=room?.revision){if(roomBusy||!onlineAvailable())return;roomBusy=true;roomMessage='connecting';const gen=roomGeneration;render();try{const r=await requestOnline(path,method,body,token,rev);if(gen!==roomGeneration)return;rememberRoom(r);if(path.endsWith('/move'))sound()}catch(e){if(gen!==roomGeneration)return;roomMessage=roomError(e);if(roomMessage==='stale'&&room){try{const fresh=await requestOnline('/'+room.code);if(gen===roomGeneration){rememberRoom(fresh);roomMessage='stale'}}catch{}}}finally{if(gen===roomGeneration){roomBusy=false;render()}}}
 function joinRoom(code){code=String(code||'').trim().toUpperCase();if(!/^[A-F0-9]{12}$/.test(code)){roomMessage='badCode';render();return}roomInput=code;const token=get('one.online.token.'+code,null);roomAction('/'+code+'/join','POST',undefined,token,undefined)}
@@ -128,6 +141,9 @@ function action(a){const [kind,v,w]=a.split(':');if(kind==='onlineBack'||kind.st
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled){action(b.dataset.action)}});
 document.addEventListener('change',e=>{const {id,value}=e.target;if(id==='roomTarget'){roomTarget=Number(value);render()}else if(['lang','theme','sound'].includes(id)){settings[id]=value;put('one.settings.v1',settings);render()}else if(['mode','count','difficulty','target'].includes(id)){setup[id]=['count','target'].includes(id)?Number(value):value;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen&&modal.querySelector('[data-action="close"]'))closeModal()});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(screen==='settings')render()});window.addEventListener('appinstalled',()=>{installPrompt=null;if(screen==='settings')render()});if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-const invited=new URL(location.href).searchParams.get('room');if(invited){roomInput=invited;screen='online'}render();
+const launch=new URL(location.href),invited=launch.searchParams.get('room'),handoff=launch.searchParams.get('online')==='1';
+if(handoff&&['en','el'].includes(launch.searchParams.get('lang'))){settings.lang=launch.searchParams.get('lang');put('one.settings.v1',settings)}
+if(handoff){launch.searchParams.delete('online');launch.searchParams.delete('lang');try{history.replaceState(null,'',launch)}catch{}}
+if(invited||handoff)openOnline();else render();
 })();
 </script></body></html>
