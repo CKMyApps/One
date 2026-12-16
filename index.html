@@ -405,4 +405,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-acti
 document.addEventListener('change',e=>{const {id,value}=e.target;if(id==='roomTarget'){roomTarget=Number(value);render()}else if(['lang','theme','sound'].includes(id)){settings[id]=value;put('one.settings.v1',settings);render()}else if(['mode','count','difficulty','target'].includes(id)){setup[id]=['count','target'].includes(id)?Number(value):value;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen&&modal.querySelector('[data-action="close"]'))closeModal()});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(screen==='settings')render()});window.addEventListener('appinstalled',()=>{installPrompt=null;if(screen==='settings')render()});if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 if(new URL(location.href).searchParams.get('online')==='1')openOnline();else render();
-})();</script></body></html>
+})();</script><!-- Cloudflare Web Analytics -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"9d9104cbb1cb4f1a93ffa1e0dade2a8f"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>
