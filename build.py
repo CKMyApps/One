@@ -8,3 +8,8 @@ app=(p/'app.js').read_text().replace('/*EMBEDDED_ASSETS*/null',json.dumps(assets
 app=app.replace('/*ONLINE_MODULE*/',(p/'online-config.js').read_text()+'\n'+(p/'online.js').read_text())
 html=(p/'index.template.html').read_text().replace('/*CSS*/',(p/'styles.css').read_text()).replace('/*ENGINE*/',(p/'engine.js').read_text()).replace('/*APP*/',app)
 (p/'index.html').write_text(html)
+
+public=p/'public'
+if public.is_dir():
+    (public/'index.html').write_text(html)
+    (public/'sw.js').write_bytes((p/'sw.js').read_bytes())

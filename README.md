@@ -1,4 +1,4 @@
-# ONE — Build 0.1.5
+# ONE — Build 0.1.6
 
 [Online Game · 2–4 players · Οδηγίες σύνδεσης](README-ONLINE.md)
 

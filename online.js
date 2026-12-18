@@ -37,6 +37,25 @@ Object.assign(D.el,{
   stale:'Η παρτίδα άλλαξε. Δοκίμασε ξανά.',badAction:'Αυτή η κίνηση δεν επιτρέπεται.',
   nextOnline:'Επόμενος γύρος',finishOnline:'Το παιχνίδι ολοκληρώθηκε',tip:'Στείλε τους κωδικούς μόνο ιδιωτικά. Ορισμένα δίκτυα εμποδίζουν την απευθείας σύνδεση.'
 });
+Object.assign(D.en,{
+  paused:'Game paused. Waiting for a player to reconnect.',
+  restore:'Invite back',privateSeat:'Send the new code only to the original player. Whoever you accept receives their hand.',
+  rejoin:'Connection lost. Ask the host for a fresh invitation to resume if the room is still open.',
+  noPath:'No WebRTC network address found. Check network access or try a different network.',
+  expired:'The reply timed out. Ask for a new invitation.',
+  invalidState:'Invalid game data. Connection closed.',
+  leaveCheck:'Leave this game? If you are hosting, the game will end for everyone.'
+});
+Object.assign(D.el,{
+  paused:'Παύση παιχνιδιού. Αναμονή για επανασύνδεση παίκτη.',
+  restore:'Νέα πρόσκληση',privateSeat:'Στείλε τον νέο κωδικό μόνο στον αρχικό παίκτη. Όποιος γίνει δεκτός θα πάρει τα φύλλα του.',
+  rejoin:'Η σύνδεση χάθηκε. Αν η παρτίδα παραμένει ανοιχτή, ζήτησε νέα πρόσκληση από τον δημιουργό.',
+  noPath:'Δεν βρέθηκε διεύθυνση δικτύου για WebRTC. Έλεγξε τη σύνδεσή σου ή δοκίμασε άλλο δίκτυο.',
+  expired:'Έληξε ο χρόνος αναμονής. Ζήτησε νέα πρόσκληση.',
+  invalidState:'Μη έγκυρα δεδομένα παρτίδας. Η σύνδεση έκλεισε.',
+  leaveCheck:'Θέλεις να αποχωρήσεις; Αν δημιούργησες την παρτίδα, θα λήξει για όλους.'
+});
+const absent=new Set();
 let room=null,roomBusy=false,roomMessage='',roomTarget=500,roomInput='',selectedWild=null;
 let hostGame=null,pending=null,revision=0,stage='menu',ackTimer;
 const links=new Set();
@@ -49,7 +68,7 @@ function drop(p){
 }
 function resetOnline(next='menu'){
   for(const p of links)drop(p);
-  clearTimeout(ackTimer);
+  clearTimeout(ackTimer);absent.clear();
   room=hostGame=selectedWild=null;roomInput=roomMessage='';roomBusy=false;revision=0;stage=next;
 }
 function openOnline(){resetOnline();goto('online')}
@@ -58,13 +77,16 @@ function closeOnline(){
   resetOnline();goto('home')
 }
 window.addEventListener('pagehide',()=>{if(screen==='online'){resetOnline();render()}});
-function lost(p){
+function lost(p,reason="failed"){
   if(!links.has(p))return;
   drop(p);
   if(room?.game?.phase==='matchOver')return;
-  if(room?.game){resetOnline('ended');roomMessage='closed'}
-  else if(p.host&&links.size){syncRoom();roomMessage='failed'}
-  else{resetOnline();roomMessage='failed'}
+  if(hostGame && p.host){
+    absent.add(p.seat);syncRoom();
+    if(!p.ready)roomMessage=reason
+  }else if(room?.game){resetOnline('ended');roomMessage=reason==='invalidState'?reason:'rejoin'}
+  else if(p.host&&links.size){syncRoom();roomMessage=reason}
+  else{resetOnline();roomMessage=reason}
   render()
 }
 function send(p,msg){
@@ -80,7 +102,7 @@ function bind(p,ch){
   ch.onopen=()=>{
     if(!links.has(p)||p.ready)return;
     clearTimeout(p.timeout);p.ready=true;pending=null;roomInput=roomMessage='';
-    if(p.host)syncRoom();
+    if(p.host){absent.delete(p.seat);syncRoom()}
     else{stage='waiting';watch(p,20000);render()}
   };
   ch.onclose=ch.onerror=()=>lost(p);
@@ -94,7 +116,7 @@ function bind(p,ch){
       }else if(m.type==='state'){
         receiveView(m);clearTimeout(p.timeout)
       }
-    }catch{lost(p)}
+    }catch{lost(p,'invalidState')}
   }
 }
 function peer(host,id){
@@ -114,14 +136,15 @@ async function gather(p){
   const pc=p.pc;
   if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
     const done=()=>{clearTimeout(timer);pc.onicegatheringstatechange=null;p.stopGather=null;resolve()};
-    const timer=setTimeout(done,8000);p.stopGather=done;
+    const timer=setTimeout(done,15000);p.stopGather=done;
     pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')done()}
   });
   if(!links.has(p)||p.ready)return;
   const {type,sdp}=pc.localDescription;
   // An answerer may already have a peer-reflexive path when gathering finishes.
-  if(!sdp.includes('a=candidate:')&&(p.host||!['connected','completed'].includes(pc.iceConnectionState)))throw Error();
+  if(!sdp.includes('a=candidate:')&&(p.host||!['connected','completed'].includes(pc.iceConnectionState)))return lost(p,'noPath');
   p.code='ONE1-'+btoa(JSON.stringify([p.id,type,sdp]));
+  if(!p.host)p.timeout=setTimeout(()=>lost(p,'expired'),180000);
   p.busy=false;render()
 }
 function readCode(type){
@@ -132,8 +155,9 @@ function readCode(type){
     !/^m=application /m.test(sdp)||/^m=(?!application )/m.test(sdp))throw Error();
   return {id,description:{type,sdp}}
 }
-async function invitePeer(host){
-  if(pending||room?.game||links.size>=3)return;
+async function invitePeer(host,seat){
+  const restoring=host&&hostGame&&absent.has(seat);
+  if(pending||(room?.game&&!restoring)||links.size>=3)return;
   let id,description,p;
   if(host){
     id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -142,12 +166,12 @@ async function invitePeer(host){
     try{({id,description}=readCode('offer'))}catch{roomMessage='badCode';render();return}
   }
   try{
-    roomInput=roomMessage='';p=peer(host,id);p.busy=true;render();
+    roomInput=roomMessage='';p=peer(host,id);if(restoring)p.seat=seat;p.busy=true;render();
     if(!host)await p.pc.setRemoteDescription(description);
     const desc=host?await p.pc.createOffer():await p.pc.createAnswer();
     await p.pc.setLocalDescription(desc);await gather(p)
   }catch{
-    if(p)lost(p);else{if(pending)drop(pending);if(!links.size)resetOnline();roomMessage='failed';render()}
+    if(p)lost(p);else{if(pending)drop(pending);if(!links.size&&!hostGame)resetOnline();roomMessage='failed';render()}
   }
 }
 async function acceptPeer(){
@@ -170,12 +194,12 @@ function viewFor(seat){
     stockCount:s.stock.length,events:s.events}
 }
 function frame(seat,error=''){
-  return {type:'state',seat,count:room.count,revision,game:viewFor(seat),error}
+  return {type:'state',seat,count:room.count,revision,paused:absent.size>0,game:viewFor(seat),error}
 }
 function syncRoom(){
   const peers=[...links].filter(p=>p.ready);
-  revision++;room={seat:0,count:peers.length+1,game:viewFor(0)};
-  peers.forEach((p,i)=>{p.seat=i+1;send(p,frame(p.seat))});
+  revision++;room={seat:0,count:hostGame?hostGame.hands.length:peers.length+1,paused:absent.size>0,game:viewFor(0)};
+  peers.forEach((p,i)=>{if(!hostGame)p.seat=i+1;send(p,frame(p.seat))});
   selectedWild=null;roomMessage='';render()
 }
 const cardsById=new Map(E.deck().map(c=>[c.id,c]));
@@ -184,18 +208,26 @@ function receiveView(m){
   const validSeat=i=>Number.isInteger(i)&&i>=0&&i<count;
   if(!Number.isSafeInteger(m.revision)||m.revision<revision||!Number.isInteger(count)||count<2||
     count>4||!validSeat(seat)||seat===0)throw Error();
-  if(g){
-    const vector=a=>Array.isArray(a)&&a.length===count&&a.every(Number.isSafeInteger);
-    if(!validSeat(g.turn)||!vector(g.counts)||!vector(g.scores)||!Number.isSafeInteger(g.stockCount)||
-      !Number.isSafeInteger(g.points)||!Number.isSafeInteger(g.round)||!Array.isArray(g.events)||
+  if(room?.game&&(!g||seat!==room.seat||count!==room.count))throw Error();
+  if(m.paused!==undefined&&typeof m.paused!=='boolean')throw Error();
+  if(g!==null){
+    const natural=x=>Number.isSafeInteger(x)&&x>=0;
+    const vector=a=>Array.isArray(a)&&a.length===count&&a.every(natural);
+    if(!validSeat(g.turn)||!vector(g.counts)||!vector(g.scores)||!natural(g.stockCount)||
+      g.stockCount+g.counts.reduce((a,b)=>a+b,0)+1>cardsById.size||
+      ![1,-1].includes(g.dir)||typeof g.oneArmed!=='boolean'||(g.onePending!==null&&!validSeat(g.onePending))||
+      !natural(g.points)||!natural(g.round)||!g.round||!Array.isArray(g.events)||g.events.length>14||
+      g.events.some(e=>!e||typeof e.key!=='string'||!Array.isArray(e.args))||
       !(g.color===null||E.COLORS.includes(g.color))||!Array.isArray(g.hand)||g.hand.length!==g.counts[seat]||
       !['turn','drawn','openingColor','challenge','roundOver','matchOver'].includes(g.phase)||
       (g.winner!==null&&!validSeat(g.winner)))throw Error();
-    g.hand=g.hand.map(c=>cardsById.get(c.id));g.top=cardsById.get(g.top.id);
-    if(!g.top||g.hand.some(c=>!c))throw Error()
+    const top=cardsById.get(g.top?.id),hand=g.hand.map(c=>cardsById.get(c?.id));
+    if(!top||hand.some(c=>!c)||new Set([...hand,top]).size!==hand.length+1||
+       (g.phase==='drawn'&&g.turn===seat?!hand.some(c=>c.id===g.drawn):g.drawn!==null))throw Error();
+    g.hand=hand;g.top=top
   }
   clearTimeout(ackTimer);roomBusy=false;selectedWild=null;
-  revision=m.revision;room={seat,count,game:g};stage='guest';
+  revision=m.revision;room={seat,count,paused:!!m.paused,game:g};stage='guest';
   roomMessage=['badAction','stale'].includes(m.error)?m.error:'';
   render()
 }
@@ -213,12 +245,12 @@ function applyMove(s,seat,m){
   }
 }
 function hostMove(seat,m,p){
-  const err=m.revision!==revision?'stale':applyMove(hostGame,seat,m)?'':'badAction';
+  const err=absent.size?'badAction':m.revision!==revision?'stale':applyMove(hostGame,seat,m)?'':'badAction';
   if(!err){syncRoom();return}
   if(p)send(p,frame(seat,err));else{roomMessage=err;render()}
 }
 function roomMove(kind,extra={}){
-  if(!room?.game||roomBusy||room.game.phase==='matchOver')return;
+  if(!room?.game||room.paused||roomBusy||room.game.phase==='matchOver')return;
   const m={type:'move',revision,kind,...extra};
   if(room.seat===0)hostMove(0,m);
   else{
@@ -233,7 +265,7 @@ function lobby(msg){
   const field=(key,out=false)=>`<label>${t(key)}<textarea dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" rows="2" maxlength="40000" id="${out?'roomOutput':'roomCode'}" class="room-input" ${out?'readonly':''}>${esc(out?pending.code:roomInput)}</textarea></label>`;
   let body='';
   if(!window.RTCPeerConnection)body=t('unsupported');
-  else if(stage==='ended')body=actions(btn('retryRoom','Reset','primary'));
+  else if(stage==='ended')body=actions(btn('joinRoom','Join','primary'),btn('retryRoom','Reset'));
   else if(stage==='menu'){
     body=`<p>${t('onlineInfo')}</p>${select('roomTarget',t('target'),[[0,'quick'],[500,'points']],roomTarget)}`+
       actions(btn('createRoom','Create','primary'),btn('joinRoom','Join'));
@@ -245,12 +277,15 @@ function lobby(msg){
       if(p.host)body+=field('reply')+actions(btn('acceptReply','Accept','primary'));
     }
     body+=actions(btn('cancel','CancelInvite','quiet'));
+  }else if(hostGame&&absent.size){
+    body=actions(...[...absent].map(i=>button(t('restore')+' · '+t('player')+' '+(i+1),'roomRestore:'+i,'primary')))
   }else if(stage==='join'){
     body=`<p>${t('guestHelp')}</p>`+field('invite')+actions(btn('makeReply','Reply','primary'),btn('back','Reset','quiet'));
   }else if(stage==='host'){
     body=actions(room.count>=2?btn('startRoom','Start','primary'):'',room.count<4?btn('addFriend','Create'):'')
   }else body=`<p>${t(stage==='guest'?'hostWait':'connecting')}</p>`;
-  const count=room&&room.count>1?`<div class="peer-count">${t('connected')} · ${room.count}/4 · ${t('player')} ${room.seat+1}</div>`:'';
+  if(hostGame&&absent.size)body='<p>'+t('paused')+'</p><p>'+t('privateSeat')+'</p>'+(pending?'<strong>'+t('player')+' '+(pending.seat+1)+'</strong>':'')+body;
+  const count=room&&!room.paused&&room.count>1?`<div class="peer-count">${t('connected')} · ${room.count}/4 · ${t('player')} ${room.seat+1}</div>`:'';
   return `<section class="panel peer-panel"><h1>${t('online')}</h1>${count}${msg}${body}<small>${t('tip')} ${t('onlineSaved')}</small></section>`
 }
 async function copyCode(){
@@ -264,6 +299,7 @@ document.addEventListener('input',e=>{if(e.target.id==='roomCode')roomInput=e.ta
 function roomPlayable(g,c){return ['turn','drawn'].includes(g.phase)&&(g.phase!=='drawn'||c.id===g.drawn)&&(!c.color||c.color===g.color||(c.kind===g.top.kind&&(c.kind!=='number'||c.value===g.top.value)))}
 function onlineEvent(e){const [a,b,c,d]=e.args||[];switch(e.key){case 'start':return t('startLog');case 'played':return `${onlineName(a)}: ${t('played')} ${cardName({kind:b,value:c,color:d})}`;case 'drew':return `${onlineName(a)} ${t('drew')}`;case 'penalty':return `${onlineName(a)} ${t('penalty')} ${b} ${t('cards')}.`;case 'one':case 'caught':return `${onlineName(a)} ${t(e.key)}`;case 'color':return `${t('color')} ${t(a)}`;case 'challengeWin':case 'challengeLose':return `${onlineName(a)}: ${t(e.key)}`;case 'won':return `${onlineName(a)} ${t('won')} ${b} ${t('pointWord')}`;default:return ''}}
 function onlineView(){const msg=`<div role="status" class="notice">${roomMessage?esc(t(roomMessage)):''}</div>`;const back=button(t('leaveRoom'),'onlineBack','quiet');
+ if(room?.paused)return hostGame?lobby(msg):'<section class="panel"><p role="status">'+t('paused')+'</p>'+back+'</section>';
  if(!room?.game)return lobby(msg);
  const g=room.game,top=`<div class="turnbar"><strong>${t('player')} ${room.seat+1} · ${room.count}/4</strong>${back}</div>`;
  if(['roundOver','matchOver'].includes(g.phase))return `<section class="panel">${top}<h1>${t('result')}</h1><div class="result-name">${onlineName(g.winner)} ${t(g.phase==='matchOver'?'matchWinner':'winner')}</div><p class="result-score">+${g.points}</p><table class="score-table"><tbody>${g.scores.map((v,i)=>`<tr><td>${onlineName(i)}</td><td>${v}</td></tr>`).join('')}</tbody></table>${g.phase==='roundOver'?(room.seat===0?button(t('nextOnline'),'roomNext','primary',roomBusy):`<p>${t('hostWait')}</p>`):`<p>${t('finishOnline')}</p>`}${msg}</section>`;
@@ -278,6 +314,7 @@ function onlineAction(kind,v){
     case 'roomReset':resetOnline();render();break;
     case 'roomJoin':resetOnline('join');render();break;
     case 'roomCreate':invitePeer(true);break;
+    case 'roomRestore':if(absent.has(Number(v)))invitePeer(true,Number(v));break;
     case 'roomReply':invitePeer(false);break;
     case 'roomAccept':acceptPeer();break;
     case 'roomCopy':copyCode();break;
@@ -290,7 +327,7 @@ function onlineAction(kind,v){
         hostGame=E.create({mode:'local',target:roomTarget,count:room.count});syncRoom()
       }
       break;
-    case 'roomNext':if(hostGame&&E.nextRound(hostGame))syncRoom();break;
+    case 'roomNext':if(!absent.size&&hostGame&&E.nextRound(hostGame))syncRoom();break;
     case 'roomMove':roomMove(v);break;
     case 'roomPlay':{const g=room?.game,c=g?.hand.find(c=>c.id===Number(v));if(!c||!roomPlayable(g,c)||g.turn!==room.seat)return;if(c.color)roomMove('play',{id:c.id});else{selectedWild=c.id;render()}break}
     case 'roomColor':if(room?.game.phase==='openingColor')roomMove('opening',{color:v});else if(selectedWild!==null)roomMove('play',{id:selectedWild,color:v});break;

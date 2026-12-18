@@ -13,7 +13,7 @@ url=f'http://127.0.0.1:{http.server_port}/index.html'
 errors=[]
 def click(p,a):p.locator(f'[data-action="{a}"]').first.click()
 def field(p):
-    p.locator('#roomOutput').wait_for(timeout=10000)
+    p.locator('#roomOutput').wait_for(timeout=20000)
     return p.locator('#roomOutput').input_value()
 def player(browser,i):
     p=browser.new_page(viewport={'width':[1280,375,320,800][i],'height':800},service_workers='block')
@@ -23,18 +23,21 @@ def player(browser,i):
     RTCDataChannel.prototype.send=function(data){messages.push(JSON.parse(data));return send.call(this,data)};""")
     if os.getenv('TEST_STUN'):
         p.add_init_script("window.RTCPeerConnection=class extends RTCPeerConnection{constructor(){super({iceServers:[{urls:TEST_URL}]})}}".replace("TEST_URL",json.dumps(os.environ["TEST_STUN"])))
+    p.route('https://static.cloudflareinsights.com/**',lambda r:r.abort())
     p.goto(url)
+    skip=p.locator('dialog[open] button')
+    if skip.count():skip.first.click()
     if i%2:click(p,'toggleLang')
     p.evaluate("localStorage.setItem('one.save.v1','unchanged')")
     click(p,'online')
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     return p
-def join(h,g,i):
+def join(h,g,i,restore=False):
     click(g,'roomJoin')
     g.fill('#roomCode','invalid')
     click(g,'roomReply')
     assert g.locator('.notice').inner_text()
-    click(h,'roomCreate')
+    click(h,f'roomRestore:{i}' if restore else 'roomCreate')
     offer=field(h)
     assert offer.startswith('ONE1-')
     assert h.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -45,8 +48,11 @@ def join(h,g,i):
     h.fill('#roomCode',offer);click(h,'roomAccept')
     assert h.locator('.notice').inner_text()
     h.fill('#roomCode',reply);click(h,'roomAccept')
-    h.locator('[data-action="roomStart"]').wait_for(timeout=8000)
-    g.locator('.peer-count').wait_for(timeout=10000)
+    if restore:
+        for p in [h,g]:p.locator('.hand').wait_for(timeout=15000)
+        return
+    h.locator('[data-action="roomStart"]').wait_for(timeout=15000)
+    g.locator('.peer-count').wait_for(timeout=20000)
     print('PASS connected',i+1,'players',flush=True)
 def play(b,n):
     pages=[player(b,i) for i in range(n)]
@@ -85,8 +91,14 @@ def play(b,n):
                 for p in pages:p.locator('.hand').wait_for()
                 assert frames()[0]['game']['round']==2
                 print('PASS next round',flush=True)
-                pages[-1].reload();h.locator('[data-action="roomReset"]').wait_for(timeout=12000)
-                print('PASS disconnected guest ends match',flush=True)
+                old=frames()[-1]
+                guest=pages[-1];guest.reload()
+                h.locator('[data-action="roomRestore:2"]').wait_for(timeout=35000)
+                click(guest,'online')
+                join(h,guest,2,True)
+                restored=next(x for x in frames() if x['seat']==2)
+                assert restored['game']==old['game'] and not restored['paused']
+                print('PASS guest reload, host reinvite, same hand and turn',flush=True)
             break
         turn=g['turn'];p=pages[turn]
         p.wait_for_function("""() => !!document.querySelector('.player.self.active') && !!document.querySelector('.hand-panel button:not(:disabled),[data-action^="roomColor:"]')""")
@@ -109,13 +121,16 @@ def play(b,n):
         p.context.close()
     assert not errors,errors
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns'])
+    if os.getenv('ONE_BROWSER')=='webkit':b=pw.webkit.launch()
+    elif os.getenv('ONE_BROWSER')=='chrome':b=pw.chromium.launch(channel='chrome')
+    elif not os.getenv('CHROMIUM') and not Path('/usr/bin/chromium').exists():b=pw.chromium.launch()
+    else:b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns'])
     try:
         for n in map(int,sys.argv[1:] or [2,3,4]):play(b,n)
     except:
         print(errors)
         for c in b.contexts:
-            for p in c.pages:print(p.locator('body').inner_text()[:500])
+            for p in c.pages:print(p.locator('[role=status]').all_text_contents())
         raise
     finally:b.close()
 http.shutdown()
