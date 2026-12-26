@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = "ckmyapps-pwa-one-" + SCOPE.pathname + ':';
-const CACHE = CACHE_PREFIX + "v1-9c444554eea1";
+const CACHE = CACHE_PREFIX + "v2-9c444554eea1";
 const SHELL = new URL('index.html', SCOPE).href;
 const STATIC = new Set(["index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","one-logo.webp","ckmyapps-logo.png"].map(p => new URL(p, SCOPE).href));
 self.addEventListener('install', event => {
